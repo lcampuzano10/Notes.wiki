@@ -1,1 +1,2 @@
-My Custom sidebar 
+My Custom sidebar
+Other item in sidebar

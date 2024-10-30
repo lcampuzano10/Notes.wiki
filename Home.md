@@ -2,6 +2,10 @@
 
 #### This wiki notes will help me to create easly projects and also to fix issues encounter during my projects. 
 
-- If need to start a project got to [Steps To Create A Project page](StepsToAddEFCore)
-- If you need to create a Minimal Api go to [Steps to Create Minimal Endpoints](StepsToCreateMinimalEndpoints)
-- 
+- If need to start a project got to [Steps To Create A Project page](StepsToCreateAProject)
+- If you need to create a Minimal API go to [Steps to Create Minimal Endpoints page](StepsToCreateMinimalEndpoints)
+- If need to Add EntityFrameworkCore got to [Steps To Add EF Core page](StepsToAddEFCore)
+- If you need to Add services inside a .Net Core as an extension go to [Steps to Add Extension Services](StepsToCreateExtensionServices)
+- If you need to Add Mapping from Objects to Dtos and viceversa go to [Steps to Add Mapping](StepsToCreateMappingBetweenObjAndDto)
+- If you need to Add Error Handling Middlewares on .Net Core go to [Steps to Add Error Handling Middleware](StepsToAddErrorHandlingMiddleware)
+- If you need to Add Repositories and Services go to [Steps to Add Repositories and Services](StepsToCreateRepositoryAndServices)

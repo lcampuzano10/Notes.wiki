@@ -10,7 +10,7 @@
 <!-- - If you need to Add Error Handling Middlewares on .Net Core go to [Steps to Add Error Handling Middleware](StepsToAddErrorHandlingMiddleware) -->
 <!-- - If you need to Add Repositories and Services go to [Steps to Add Repositories and Services](StepsToCreateRepositoryAndServices) -->
 
-# 🚀 Project Documentation
+<!-- # 🚀 Project Documentation
 
 Welcome to the **Project Wiki**.
 
@@ -50,4 +50,61 @@ Please read the **Contributing Guide** before submitting pull requests.
 
 ---
 
-_Last updated: {{DATE}}_
+_Last updated: {{DATE}}_ -->
+
+# 🚀 Project Documentation
+
+Welcome to the **Project Wiki**.
+
+This documentation contains everything needed to understand, run, and contribute to the project.
+
+---
+
+## 📚 Documentation Sections
+
+| Section           | Description                |
+| ----------------- | -------------------------- |
+| 🚀 Getting Started | Setup and installation     |
+| 🧩 Architecture    | System design and diagrams |
+| 🔌 API             | API documentation          |
+| 🧪 Development     | Testing and deployment     |
+| ❓ Troubleshooting | FAQ and common problems    |
+
+---
+
+## Quick Navigation
+
+### 🚀 Getting Started
+- [[Introduction]]
+- [[Installation]]
+- [[Configuration]]
+
+### 🧩 Architecture
+- [[Overview]]
+- [[System-Diagram]]
+- [[Database-Design]]
+
+### 🔌 API
+- [[API-Overview]]
+- [[Authentication]]
+- [[Endpoints]]
+
+---
+
+## 🖼 System Architecture
+
+![Architecture](images/architecture/system-overview.png)
+
+---
+
+## 🤝 Contributing
+
+Please read the development guidelines before contributing.
+
+---
+
+📌 Maintained by the Project Team
+
+---
+
+_Last updated: {{DATE}}_ 

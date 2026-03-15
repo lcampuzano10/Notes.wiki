@@ -1,4 +1,4 @@
-## 📖 Documentation
+<!-- ## 📖 Documentation
 
 - [Home](Home)
 
@@ -32,4 +32,42 @@
 ---
 
 ### ❓ Help
-- [FAQ](faq)
+- [FAQ](faq) -->
+
+## 📚 Documentation
+
+- [🏠 Home](Home)
+
+---
+
+### 🚀 Getting Started
+- [Introduction](Introduction)
+- [Installation](Installation)
+- [Configuration](Configuration)
+
+---
+
+### 🧩 Architecture
+- [Overview](Overview)
+- [System Diagram](System-Diagram)
+- [Database Design](Database-Design)
+
+---
+
+### 🔌 API
+- [API Overview](API-Overview)
+- [Authentication](Authentication)
+- [Endpoints](Endpoints)
+
+---
+
+### 🧪 Development
+- [Local Setup](Local-Setup)
+- [Testing](Testing)
+- [Deployment](Deployment)
+
+---
+
+### ❓ Troubleshooting
+- [FAQ](FAQ)
+- [Common Issues](Common-Issues)

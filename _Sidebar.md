@@ -1,2 +1,35 @@
-My Custom sidebar
-Other item in sidebar
+## 📖 Documentation
+
+- [Home](Home)
+
+---
+
+### 🚀 Getting Started
+- [Introduction](getting-started)
+- [Installation](installation)
+- [Configuration](configuration)
+
+---
+
+### 🧩 Architecture
+- [Overview](architecture)
+- [Database Design](database-design)
+- [System Diagram](system-diagram)
+
+---
+
+### 🔌 API
+- [API Overview](api-reference)
+- [Authentication](api-authentication)
+- [Endpoints](api-endpoints)
+
+---
+
+### 🧪 Development
+- [Testing](testing)
+- [Deployment](deployment)
+
+---
+
+### ❓ Help
+- [FAQ](faq)

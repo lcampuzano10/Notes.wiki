@@ -10,101 +10,49 @@
 <!-- - If you need to Add Error Handling Middlewares on .Net Core go to [Steps to Add Error Handling Middleware](StepsToAddErrorHandlingMiddleware) -->
 <!-- - If you need to Add Repositories and Services go to [Steps to Add Repositories and Services](StepsToCreateRepositoryAndServices) -->
 
-<!-- # 🚀 Project Documentation
+# 🚀 Engineering Documentation
 
-Welcome to the **Project Wiki**.
+Welcome to the project documentation.
 
-This documentation helps developers and contributors understand the architecture, APIs, and workflows.
-
----
-
-## 📚 Documentation Sections
-
-| Section           | Description                |
-| ----------------- | -------------------------- |
-| 🚀 Getting Started | Installation and setup     |
-| 🧩 Architecture    | System design and diagrams |
-| 🔌 API Reference   | API endpoints and usage    |
-| ❓ FAQ             | Common questions           |
-
----
-
-## Quick Links
-
-- 👉 [[Getting Started]]
-- 👉 [[Architecture]]
-- 👉 [[API Reference]]
-- 👉 [[FAQ]]
-
----
-
-## 🖼 System Overview
-
-![Architecture](images/architecture-diagram.png)
-
----
-
-## 🤝 Contributing
-
-Please read the **Contributing Guide** before submitting pull requests.
-
----
-
-_Last updated: {{DATE}}_ -->
-
-# 🚀 Project Documentation
-
-Welcome to the **Project Wiki**.
-
-This documentation contains everything needed to understand, run, and contribute to the project.
+This Wiki contains guides, references, and troubleshooting information for building and maintaining the system.
 
 ---
 
 ## 📚 Documentation Sections
-
-| Section           | Description                |
-| ----------------- | -------------------------- |
-| 🚀 Getting Started | Setup and installation     |
-| 🧩 Architecture    | System design and diagrams |
-| 🔌 API             | API documentation          |
-| 🧪 Development     | Testing and deployment     |
-| ❓ Troubleshooting | FAQ and common problems    |
-
----
-
-## Quick Navigation
 
 ### 🚀 Getting Started
-- [[Introduction]]
-- [[Installation]]
-- [[Configuration]]
+Initial project setup and configuration.
 
-### 🧩 Architecture
-- [[Overview]]
-- [[System-Diagram]]
-- [[Database-Design]]
+- [[Create-A-Project]]
 
-### 🔌 API
-- [[API-Overview]]
-- [[Authentication]]
-- [[Endpoints]]
+### 🛠 Development
+Guides for implementing architecture and infrastructure.
+
+- [[Add-EF-Core]]
+- [[Create-Repositories-And-Services]]
+- [[Add-Error-Handling-Middleware]]
+
+### 📘 Reference
+Helpful guides and reference documentation.
+
+- [[Git-Commands]]
+- [[Markdown-Guide]]
+
+### 🧯 Troubleshooting
+Solutions for common development issues.
+
+- [[Troubleshooting-Guide]]
 
 ---
 
-## 🖼 System Architecture
+## 📂 Repository
 
-![Architecture](images/architecture/system-overview.png)
+Project hosted on GitHub.
 
 ---
 
-## 🤝 Contributing
-
-Please read the development guidelines before contributing.
+_Last updated: March 15, 2026_
 
 ---
 
 📌 Maintained by the Project Team
-
----
-
-_Last updated: {{DATE}}_ 

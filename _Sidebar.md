@@ -1,73 +1,42 @@
-<!-- ## 📖 Documentation
-
-- [Home](Home)
-
----
-
-### 🚀 Getting Started
-- [Introduction](getting-started)
-- [Installation](installation)
-- [Configuration](configuration)
-
----
-
-### 🧩 Architecture
-- [Overview](architecture)
-- [Database Design](database-design)
-- [System Diagram](system-diagram)
-
----
-
-### 🔌 API
-- [API Overview](api-reference)
-- [Authentication](api-authentication)
-- [Endpoints](api-endpoints)
-
----
-
-### 🧪 Development
-- [Testing](testing)
-- [Deployment](deployment)
-
----
-
-### ❓ Help
-- [FAQ](faq) -->
-
 ## 📚 Documentation
 
 - [🏠 Home](Home)
 
 ---
 
-### 🚀 Getting Started
-- [Introduction](Introduction)
-- [Installation](Installation)
-- [Configuration](Configuration)
+<details open>
+<summary>🚀 Getting Started</summary>
+
+- [Create a Project](Create-A-Project)
+
+</details>
 
 ---
 
-### 🧩 Architecture
-- [Overview](Overview)
-- [System Diagram](System-Diagram)
-- [Database Design](Database-Design)
+<details>
+<summary>🛠 Development</summary>
+
+- [Add EF Core](Add-EF-Core)
+- [Repositories & Services](Create-Repositories-And-Services)
+- [Error Handling Middleware](Add-Error-Handling-Middleware)
+
+</details>
 
 ---
 
-### 🔌 API
-- [API Overview](API-Overview)
-- [Authentication](Authentication)
-- [Endpoints](Endpoints)
+<details>
+<summary>📘 Reference</summary>
+
+- [Git Commands](Git-Commands)
+- [Markdown Guide](Markdown-Guide)
+
+</details>
 
 ---
 
-### 🧪 Development
-- [Local Setup](Local-Setup)
-- [Testing](Testing)
-- [Deployment](Deployment)
+<details>
+<summary>🧯 Troubleshooting</summary>
 
----
+- [Common Issues](Troubleshooting-Guide)
 
-### ❓ Troubleshooting
-- [FAQ](FAQ)
-- [Common Issues](Common-Issues)
+</details>

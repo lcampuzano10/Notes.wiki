@@ -1,35 +1,38 @@
-<!-- ---
+<hr/>
 
-### 📚 Resources
+<table width="100%">
+<tr>
+<td align="left">
 
-- [Project Repository](../)
-- [Issues](../issues)
-- [Pull Requests](../pulls)
+<b>Project</b><br>
+<a href="../">Repository</a>  
+<a href="../issues">Issues</a>  
+<a href="../pulls">Pull Requests</a>
 
----
+</td>
 
-### 👨‍💻 Maintained By
+<td align="center">
 
-Project Team
+<b>Documentation</b><br>
+<a href="Home">Home</a>  
+<a href="FAQ">FAQ</a>  
+<a href="Common-Issues">Troubleshooting</a>
 
----
+</td>
 
-© 2026 Project Documentation -->
+<td align="right">
 
----
+<b>Resources</b><br>
+<a href="API-Overview">API</a>  
+<a href="Overview">Architecture</a>  
+<a href="Local-Setup">Development</a>
 
-### 🔗 Project Links
+</td>
+</tr>
+</table>
 
-- [Main Repository](../)
-- [Open Issues](../issues)
-- [Pull Requests](../pulls)
+<hr/>
 
----
-
-### 📖 Documentation
-
-Last updated: 2026
-
----
-
-© Project Documentation
+<p align="center">
+© 2026 Project Documentation
+</p>

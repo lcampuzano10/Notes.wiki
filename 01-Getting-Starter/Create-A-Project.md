@@ -46,7 +46,7 @@ Create a folder to contain extension methods responsible for registering service
 
 See:
 
-[[StepsToCreateExtensionServices]]
+[[Create-Extension-Services]]
 
 ---
 
@@ -56,7 +56,7 @@ Install and configure **Serilog** to enable structured logging and centralized e
 
 See:
 
-[[StepsToAddSerilog]]
+[[Add-Serilog]]
 
 ---
 
@@ -98,7 +98,7 @@ Create mappings between domain objects and DTOs. This can be done using:
 
 See:
 
-[[StepsToCreateMappingBetweenObjAndDto]]
+[[Configure-Object-Dto-Mapping]]
 
 ---
 
@@ -113,7 +113,7 @@ This approach keeps `Program.cs` clean and modular.
 
 See:
 
-[[StepsToCreateMinimalEndpoints]]
+[[Create-Minimal-Endpoints]]
 
 ---
 

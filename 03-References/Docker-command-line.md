@@ -1,3 +1,223 @@
+# 🐳 Docker CLI Reference
+
+Commands for building images, running containers, and running SQL Server, MongoDB, and MySQL in Docker.
+
+---
+
+## General Docker Commands
+
+```bash
+# Build an image from the current directory
+docker build -t <AppName> .
+
+# Run a container (basic)
+docker run <AppName>
+
+# Run with HTTP and HTTPS port mapping
+docker run -p 8080:80 -p 8081:443 <AppName>
+
+# Run with full environment and certificate volume mounts (Windows)
+docker run -p 8080:80 -p 8081:443 \
+  -e ASPNETCORE_URLS="https://+;http://+" \
+  -e ASPNETCORE_HTTPS_PORT=8081 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -v $env:APPDATA\microsoft\UserSecrets\:/root/.microsoft/usersecrets \
+  -v $env:USERPROFILE\.aspnet\https:/root/.aspnet/https/ \
+  <AppName>
+
+# List running containers
+docker ps
+
+# Stop / start a container
+docker stop <containerId>
+docker start <containerId>
+
+# Start all services defined in docker-compose.yml
+docker-compose up --build
+```
+
+> **Flag reference:** `-p` = port mapping · `-e` = environment variable · `-v` = volume (host path → container path)
+
+---
+
+## 🗄️ SQL Server
+
+```bash
+# Pull the image
+docker pull mcr.microsoft.com/mssql/server:2019-latest
+
+# Run SQL Server
+docker run \
+  -e "ACCEPT_EULA=Y" \
+  -e "SA_PASSWORD=<YourStrong@Passw0rd>" \
+  -p 1433:1433 \
+  --name sql1 -h sql1 \
+  -d mcr.microsoft.com/mssql/server:2019-latest
+
+# Create a named volume for data persistence
+docker volume create sql-data
+
+# Open an interactive bash session
+docker exec -it sql1 bash -l
+
+# Connect via sqlcmd inside the container
+docker exec -it sql1 /opt/mssql-tools/bin/sqlcmd -S localhost -U SA -P "<YourStrong@Passw0rd>"
+
+# Connect from outside the container
+sqlcmd -S <ip_address>,1433 -U SA -P "<YourStrong@Passw0rd>"
+```
+
+**VS Code connection settings:**
+
+| Field          | Value                |
+| -------------- | -------------------- |
+| Server         | `localhost,1433`     |
+| Authentication | SQL Login            |
+| Username       | `sa`                 |
+| Password       | *(your SA password)* |
+| Display name   | `SQLDocker`          |
+
+**Create a SQL login:**
+
+```sql
+CREATE LOGIN MyLogin WITH PASSWORD = '<YourStrong@Passw0rd>';
+```
+
+---
+
+## 🍃 MongoDB
+
+```bash
+# Pull the image
+docker pull mongo
+
+# First run — with persistent volume and authentication
+docker run -d --rm \
+  --name mymongo \
+  -p 27017:27017 \
+  -v mongodbdata:/data/db \
+  -e MONGO_INITDB_ROOT_USERNAME=mongoadmin \
+  -e MONGO_INITDB_ROOT_PASSWORD=<YourStrong@Passw0rd> \
+  mongo
+
+# Enter interactive bash (Git Bash — prefix with winpty)
+winpty docker exec -it mymongo bash
+
+# Login with authentication
+docker exec -it mymongo mongo -u mongoadmin -p <YourStrong@Passw0rd>
+
+# Connection string
+# mongodb://mongoadmin:<password>@localhost:27017/?authSource=admin&readPreference=primary&ssl=false
+```
+
+**Common MongoDB shell commands:**
+
+```js
+show dbs         // list all databases
+show collections // list collections in the current database
+db.<collection>.find().pretty()  // find all documents (formatted)
+```
+
+**Docker networking (multi-container setup):**
+
+```bash
+# Create a shared network
+docker network create net5tutorial
+
+# Run MongoDB on the network
+docker run -d --rm --name mymongo -p 27017:27017 \
+  -v mongodbdata:/data/db \
+  -e MONGO_INITDB_ROOT_USERNAME=mongoadmin \
+  -e MONGO_INITDB_ROOT_PASSWORD=<YourStrong@Passw0rd> \
+  --network=net5tutorial mongo
+
+# Run your app container on the same network
+winpty docker run -it --rm -p 8080:80 \
+  -e MongoDbSettings:Host=mongo \
+  -e MongoDbSettings:Password=<YourStrong@Passw0rd> \
+  --network=net5tutorial catalog:v1
+```
+
+**Volume management:**
+
+```bash
+docker volume ls               # list all volumes
+docker volume rm mongodbdata   # delete a volume (data loss!)
+docker stop mymongo            # stop the container
+```
+
+---
+
+## 🐬 MySQL
+
+```bash
+# Pull the image
+docker pull mysql/mysql-server:latest
+
+# Run with custom root password and data volume
+docker run --name my_sql \
+  --env="MYSQL_ROOT_PASSWORD=<YourStrong@Passw0rd>" \
+  -p 33061:3306 \
+  -v data:/var/lib/mysql \
+  -d mysql/mysql-server:latest
+
+# Enter bash inside the container (Git Bash)
+winpty docker exec -it my_sql bash
+
+# Login to MySQL
+mysql -uroot -p
+
+# Change the root password (after first login)
+ALTER USER 'root'@'localhost' IDENTIFIED BY '<NewPassword>';
+
+# Allow external connections (required for MySQL Workbench)
+UPDATE mysql.user SET host = '%' WHERE user = 'root';
+# Then restart the container
+```
+
+**Container lifecycle:**
+
+```bash
+docker stop    my_sql
+docker start   my_sql
+docker restart my_sql
+docker rm      my_sql
+```
+
+> 📖 Reference: https://hub.docker.com/_/mysql
+
+---
+
+## 🐳 Docker Hub — Push & Pull
+
+```bash
+# Login
+docker login --username=<username>
+
+# Tag the image for Docker Hub
+docker tag catalog:v1 <dockerId>/catalog:v1
+
+# Push
+docker push <dockerId>/catalog:v1
+
+# Pull and run directly from Hub
+winpty docker run -it --rm -p 8080:80 \
+  -e MongoDbSettings:Host=mongo \
+  -e MongoDbSettings:Password=<YourStrong@Passw0rd> \
+  --network=net5tutorial <dockerId>/catalog:v1
+
+# Remove a local image
+docker rmi <imageName>
+
+# Logout
+docker logout
+```
+
+---
+
+**← [Home](Home)** | **[Git Commands →](Git-Commands)**
+
+
 <!-- Docker CLI
 
 Docker commands

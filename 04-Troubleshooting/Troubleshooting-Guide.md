@@ -1,3 +1,148 @@
+# 🔨 Issues & Fixes
+
+Common Visual Studio configuration tweaks, CORS setup, and recurring gotchas.
+
+---
+
+## Visual Studio Settings
+
+### Use File-Scoped Namespace Declarations
+
+Removes the outer `{}` braces from every class file.
+
+1. Right-click the **Solution** → **Add** → **New EditorConfig**
+2. Close and reopen the generated `.editorconfig` file
+3. Open the **Code Style** tab
+4. Find **Code-Block Preferences** → **Namespace declarations**
+5. Set value to `File Scoped` and severity to `Suggestion`
+6. Save — the new format applies to every new and reformatted class file.
+
+---
+
+### Track Active File in Solution Explorer
+
+Automatically reveals and highlights the currently open file in Solution Explorer.
+
+1. **Tools** → **Options** → **Projects and Solutions** → **General**
+2. Enable **Track Active Item in Solution Explorer**
+3. Click **OK**
+
+📖 https://www.shanebart.com/vs-show-current-file-solution-explorer/
+
+---
+
+### Enhanced Scroll Bar (Map Mode)
+
+1. **Tools** → **Options** → **Text Editor** → **C#** → **Scroll Bars**
+2. Enable **Show vertical scroll bar**
+3. Under **Behavior**, select **Use map mode for vertical scroll bar**
+4. Enable **Show Preview Tooltip**
+5. Set **Source Overview** to **Narrow**
+6. Click **OK**
+
+📖 https://docs.microsoft.com/en-us/visualstudio/ide/how-to-track-your-code-by-customizing-the-scrollbar
+
+---
+
+### Add `_fieldName` Naming Convention
+
+Enforces `_camelCase` for private fields with an underscore prefix.
+
+1. **Tools** → **Options** → **Text Editor** → **C#** → **Code Style** → **Naming**
+2. Click **Manage naming styles**
+3. Click **+** (add) and fill in:
+   - **Naming Style Title:** `_fieldName`
+   - **Required Prefix:** `_`
+   - **Capitalisation:** `camelCase`
+4. Click **+** (add a rule) and fill in:
+   - **Specification:** `Private or Internal Field`
+   - **Required Style:** `_fieldName`
+   - **Severity:** `Suggestion`
+
+---
+
+### Auto-Save Files When Visual Studio Loses Focus
+
+1. **Tools** → **Options** → **Environment** → **Documents**
+2. Enable **Automatically save files when Visual Studio loses focus**
+
+---
+
+## CORS Setup
+
+Allows browser clients from different origins to call your API.
+
+### .NET 6+ — `Program.cs`
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+
+const string MyCors = "MyCors";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: MyCors, policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+var app = builder.Build();
+
+// Add before app.UseAuthorization()
+app.UseCors(MyCors);
+```
+
+### .NET 5 and Below — `Startup.cs`
+
+```csharp
+// In the class body (before constructor)
+private const string MyCors = "MyCors";
+
+// ConfigureServices
+services.AddCors(options =>
+{
+    options.AddPolicy(name: MyCors, builder =>
+    {
+        builder
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+// Configure — add before app.UseAuthorization()
+app.UseCors(MyCors);
+```
+
+> 📖 https://docs.microsoft.com/en-us/aspnet/core/security/cors
+> 📖 https://code-maze.com/enabling-cors-in-asp-net-core/
+
+---
+
+### IIS — `web.config` CORS Header
+
+If hosting behind IIS, add the CORS header directly in `web.config`:
+
+```xml
+<system.webServer>
+  <httpProtocol>
+    <customHeaders>
+      <add name="Access-Control-Allow-Origin" value="*" />
+    </customHeaders>
+  </httpProtocol>
+</system.webServer>
+```
+
+---
+
+**← [[Git-Commands]]** | **[Home →](Home)**
+<!-- **← [Git Commands](Git-Commands)** | **[Home →](Home)** -->
+
+
 <!-- ## Issues encounter and how to fix them
 
 ### Adding the NameSpace declarations as FileScoped for each solution so we don't see the brackets after the namespace

@@ -1,207 +1,121 @@
-# Configure Object–DTO Mapping
+# 🔄 DTO Mapping
 
-This guide explains how to map **domain entities** to **DTOs (Data Transfer Objects)** and vice versa.
-
-Two approaches are covered:
-
-1. Manual mapping using **extension methods**
-2. Automatic mapping using **Mapster**
+Two approaches: **explicit extension methods** (recommended for small models) and **Mapster** (recommended for large or complex mappings).
 
 ---
 
-## Overview
+## Option A — Explicit Conversion (Recommended for Small Models)
 
-Object mapping is commonly required when:
+### 1 — Create the Extension Class
 
-- Returning data from APIs
-- Accepting request payloads
-- Separating **domain models** from **API contracts**
-
-DTOs help prevent overexposing database entities and allow better control of returned data.
-
----
-
-# Option 1 — Manual Mapping (Recommended for Small Projects)
-
-Manual mapping provides:
-
-- Better performance
-- Full control over conversions
-- Simpler debugging
-
----
-
-## Step 1 — Create Extension Folder Structure
-
-Create the following folder structure:
-
-```
-Extensions
- └ DtoConversions
-```
-
----
-
-## Step 2 — Create Mapping Extension Class
-
-Create a file:
-
-```
-BookMappingExtensions.cs
-```
-
-Example implementation:
+**`Extensions/DtosConversion/BookMappingExtension.cs`**
 
 ```csharp
-public static class BookMappingExtensions
+public static class BookMappingExtension
 {
-    public static GetBook ToDto(this Book book)
-    {
-        return new GetBook(book.Id, book.Name, book.Isbn, book.Price);
-    }
+    /// <summary>Maps a Book entity to its response DTO.</summary>
+    public static GetBook ToDto(this Book book) =>
+        new(book.Id, book.Name, book.Isbn, book.Price);
 
-    public static Book ToEntity(this BookRequest request)
-    {
-        return new Book
+    /// <summary>Maps a BookRequest DTO to a new Book entity.</summary>
+    public static Book ToEntity(this BookRequest bookRequest) =>
+        new()
         {
-            Name = request.Name!,
-            Isbn = request.Isbn!,
-            Price = 22.99,
-            Supplier = "MyBookDotCom"
+            Name     = bookRequest.Name!,
+            Isbn     = bookRequest.Isbn!,
+            Price    = 22.99,
+            Supplier = "MyBookDotCom",
         };
-    }
 }
 ```
 
----
+### 2 — Apply in `BookService.cs`
 
-## Step 3 — Use Mapping Inside Services
-
-Example usage in `BookService.cs`.
-
-### Convert Entity → DTO
+Replace inline object construction with the extension methods:
 
 ```csharp
-foreach (var book in books)
-    booksListDto.Add(book.ToDto());
-```
+// GetBooksList — inside the foreach loop
+booksListDto.Add(book.ToDto());
 
-### Convert Entity → DTO (Single Item)
-
-```csharp
+// GetBook(Guid id)
 var bookDto = book.ToDto();
-```
 
-### Convert DTO → Entity
-
-```csharp
+// CreateBook(BookRequest bookRequest)
 var book = bookRequest.ToEntity();
-```
 
-### Update Object
-
-```csharp
+// UpdateBook(Guid id, BookRequest bookRequest)
 book = bookRequest.ToEntity();
-book.Id = id;
+book.Id = id;  // preserve the existing ID
 ```
 
 ---
 
-# Option 2 — Automatic Mapping Using Mapster
+## Option B — Mapster *(Optional — use for large or generated mappings)*
 
-Use automatic mapping when:
-
-- Objects have **many properties**
-- Multiple DTOs exist
-- Mapping logic becomes repetitive
-
----
-
-## Step 1 — Install Mapster
+### 1 — Install the Package
 
 ```powershell
 Install-Package Mapster
 ```
 
----
+### 2 — Create the Configuration Class
 
-## Step 2 — Create Mapping Configuration Folder
-
-```
-MappingConfiguration
- └ Mapster
-```
-
----
-
-## Step 3 — Create Configuration File
-
-Create:
-
-```
-MapsterConfiguration.cs
-```
-
-Example configuration:
+**`MappingConfiguration/Mapster/MapsterConfiguration.cs`**
 
 ```csharp
 public static class MapsterConfiguration
 {
     public static void RegisterMapsterMappings()
     {
+        // ── Explicit property mapping ─────────────────────────────────
         TypeAdapterConfig<Book, GetBook>.NewConfig()
             .Map(dest => dest.Name, src => src.Name);
 
         TypeAdapterConfig<BookRequest, Book>.NewConfig()
             .Map(dest => dest.Name, src => src.Name);
 
-        // When property names match
-        TypeAdapterConfig<Book, GetBook>.NewConfig();
-        TypeAdapterConfig<BookRequest, Book>.NewConfig();
+        // ── Convention-based mapping (same property names) ────────────
+        // TypeAdapterConfig<Book, GetBook>.NewConfig();
+        // TypeAdapterConfig<BookRequest, Book>.NewConfig();
     }
 }
 ```
 
----
+### 3 — Register in `Program.cs`
 
-## Step 4 — Register Configuration
-
-Register mapping inside `Program.cs`.
+Call this before `builder.Build()`:
 
 ```csharp
 MapsterConfiguration.RegisterMapsterMappings();
 ```
 
----
-
-## Step 5 — Use Mapster in Services
-
-### DTO → Entity
+### 4 — Use in Services
 
 ```csharp
+using Mapster;
+
+// Entity → DTO
+var bookDto = book.Adapt<GetBook>();
+
+// DTO → Entity
 var book = bookRequest.Adapt<Book>();
 ```
 
-### Entity → DTO
+---
 
-```csharp
-var bookDto = book.Adapt<GetBook>();
-```
+## Choosing an Approach
+
+| Scenario                                        | Recommendation             |
+| ----------------------------------------------- | -------------------------- |
+| ≤ 5–8 properties, straightforward mapping       | Explicit extension methods |
+| Many properties or complex transformation logic | Mapster                    |
+| Code generation / source generation needed      | Mapster with `IRegister`   |
+| Want compile-time safety and no runtime config  | Explicit extension methods |
 
 ---
 
-## Best Practices
+**← [Services & Repositories](StepsToCreateAProject)** | **[Minimal Endpoints →](StepsToCreateMinimalEndpoints)**
 
-✔ Use **manual mapping for small objects**  
-✔ Use **Mapster for large or complex objects**  
-✔ Keep mapping logic **outside controllers/services**
-
----
-
-## Related Documentation
-
-- [[Add-EF-Core]]
-- [[Create-Repositories-And-Services]]
 
 <!-- ## Steps to Create Mapping Between Objects and Dtos and Viceversa
 1. Create an Extension Folder on the root of the project and another DtosConversion folder inside of it

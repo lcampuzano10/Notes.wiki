@@ -1,3 +1,225 @@
+# 🌿 Git Commands Reference
+
+Covers repository setup, branching, committing, pushing, tagging, and SSH security.
+
+> 📖 Official docs: https://docs.microsoft.com/en-us/azure/devops/repos/git/share-your-code-in-git-cmdline
+
+---
+
+## Initial Setup
+
+```bash
+# Navigate to the target directory
+cd "path/to/parent-folder"
+
+# Create a new project folder and initialise git
+mkdir my-project
+cd my-project
+git init .
+
+# Generate a .gitignore for .NET projects
+dotnet new gitignore
+
+# Connect to a remote repository
+git remote add origin "https://github.com/username/repo.git"
+```
+
+---
+
+## Daily Workflow
+
+```bash
+# 1. Fetch all remote changes
+git fetch --all
+
+# 2. Pull the latest from main
+git pull origin main
+
+# 3. Create and switch to a feature branch
+git checkout -b feature/my-feature
+
+# 4. Stage all changes
+git add .
+# OR stage specific files:
+git add src/MyFile.cs tests/MyFileTests.cs
+
+# 5. Commit with a Conventional Commit message
+git commit -m "feat(books): add pagination to GetBooksList"
+
+# 6. Push the branch and set upstream tracking
+git push -u origin feature/my-feature
+```
+
+---
+
+## Commit Message Convention
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<scope>): <short description>
+
+Types: feat | fix | docs | style | refactor | test | chore
+```
+
+**Examples:**
+
+```
+feat(api): add retry logic to BookService
+fix(efcore): resolve migration assembly path
+docs(wiki): add Docker CLI reference page
+refactor(endpoints): extract handlers to static methods
+```
+
+---
+
+## Branching
+
+```bash
+# List local branches
+git branch
+
+# List remote branches
+git branch -r
+
+# List all (local + remote)
+git branch -a
+
+# Check the current branch
+git branch --show-current
+
+# Switch to an existing branch
+git checkout <branch-name>
+
+# Create a branch from another branch
+git checkout -b new-branch existing-branch
+
+# Rename master to main
+git branch -m master main
+
+# Merge a branch into current
+git merge feature/my-feature
+
+# Delete a local branch
+git branch -d feature/my-feature
+
+# Delete the remote branch
+git push origin --delete feature/my-feature
+```
+
+---
+
+## Remote Management
+
+```bash
+# Update the remote URL
+git remote set-url origin "https://new-url/repo.git"
+
+# Add a PAT (Personal Access Token) to the URL
+git remote set-url origin "https://<token>@github.com/username/repo.git"
+```
+
+---
+
+## History and Status
+
+```bash
+# View commit history
+git log
+
+# Show uncommitted changes (diff)
+git diff
+
+# Show diff between two branches
+git diff main..feature/my-branch
+
+# Show all staged/unstaged file statuses
+git status
+```
+
+---
+
+## Undoing Changes
+
+```bash
+# Unstage all staged files (keeps changes in working directory)
+git reset
+
+# Unstage a specific file
+git reset <file>
+
+# Undo the last commit (keeps changes in working directory)
+git reset HEAD~1
+
+# Undo to a specific commit (keeps changes)
+git reset <commit-hash>
+
+# Undo to a specific commit (DISCARDS all changes — destructive)
+git reset --hard <commit-hash>
+```
+
+---
+
+## Tagging
+
+```bash
+# Create an annotated tag
+git tag -a v1.0.0 -m "Initial release"
+
+# Push all tags to remote
+git push origin --tags
+```
+
+---
+
+## Troubleshooting
+
+```bash
+# Fix .gitignore not working (clear cache and re-add)
+git rm -rf --cached .
+git add .
+git commit -m "chore: refresh .gitignore"
+
+# Fix unrelated histories error when merging
+git pull origin main --allow-unrelated-histories
+
+# Fix author identity on last commit
+git config --global --edit
+git commit --amend --reset-author
+```
+
+---
+
+## Security — SSH for GitHub
+
+📖 Full guide: https://docs.github.com/en/github/authenticating-to-github/connecting-to-github-with-ssh
+
+```bash
+# Generate a new SSH key
+ssh-keygen -t ed25519 -C "your_email@example.com"
+
+# Add the key to the SSH agent
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+# Copy the public key and add it to GitHub (Settings → SSH Keys)
+cat ~/.ssh/id_ed25519.pub
+```
+
+---
+
+## Git Cheat Sheet
+
+> Add your cheat sheet image to the `images/` folder:
+```markdown
+![Git Cheat Sheet](images/git-cheatsheet.png)
+```
+
+---
+
+**← [Docker CLI](Docker-CLI)** | **[Issues & Fixes →](Issues-And-Fixes)**
+
+
 <!-- ### Git Commands Steps
 
 [Git Commands](https://docs.microsoft.com/en-us/azure/devops/repos/git/share-your-code-in-git-cmdline?view=azure-devops)

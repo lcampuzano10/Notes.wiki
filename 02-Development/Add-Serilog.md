@@ -1,4 +1,391 @@
-## Adding Serilog on Net Core Web API
+# 📋 Serilog — Structured Logging Setup
+
+Covers setup for **ASP.NET Core Web API** and **Blazor WebAssembly**.
+
+---
+
+## Web API Setup
+
+### 1 — Install NuGet Packages
+
+```powershell
+Install-Package Serilog.AspNetCore
+Install-Package Serilog.Sinks.Console
+Install-Package Serilog.Sinks.File
+Install-Package Serilog.Sinks.MSSqlServer
+```
+
+---
+
+### 2 — (Optional) Enable Serilog Self-Diagnostics
+
+Add this at the top of `Program.cs`, after the `using` directives, to diagnose configuration issues:
+
+```csharp
+Serilog.Debugging.SelfLog.Enable(Console.Error);
+Serilog.Debugging.SelfLog.Enable(msg => Debug.WriteLine(msg));
+```
+
+---
+
+### 3 — Wrap `Program.cs` with Try/Catch/Finally
+
+Using the **two-stage initialisation** pattern — this ensures startup errors are captured:
+
+```csharp
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Two-stage initialisation: reads config after the host is built
+    builder.Host.UseSerilog((hostContext, services, loggerConfig) =>
+    {
+        loggerConfig
+            .ReadFrom.Configuration(hostContext.Configuration)
+            .ReadFrom.Services(services);
+
+        // ── Uncomment to configure in code instead of appsettings.json ──
+        // .WriteTo.Console()
+        // .WriteTo.Console(new RenderedCompactJsonFormatter())
+        // .WriteTo.File(
+        //     $"{hostContext.Configuration.GetSection("LogFileSave").Value}\\log-.txt",
+        //     rollingInterval: RollingInterval.Day,
+        //     outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {CorrelationId} {Level:u3}] {Username} {Message:lj}{NewLine}{Exception}")
+    });
+
+    builder.Services.AddControllers();
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+
+    var app = builder.Build();
+
+    // Enriches HTTP request logs with duration, status code, etc.
+    app.UseSerilogRequestLogging();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    app.UseHttpsRedirection();
+    app.UseAuthorization();
+    app.MapControllers();
+
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Application terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+```
+
+---
+
+### 4 — `appsettings.json` Configuration
+
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    },
+    "EventLog": {
+      "LogLevel": {
+        "Default": "Information",
+        "Microsoft.Hosting.Lifetime": "Information"
+      }
+    }
+  },
+  "LogFileSave": "C:/temp/Log",
+  "Serilog": {
+    "Using": [
+      "Serilog.Sinks.Console",
+      "Serilog.Sinks.File",
+      "Serilog.Sinks.MSSqlServer"
+    ],
+    "MinimumLevel": {
+      "Default": "Information"
+    },
+    "Properties": {
+      "Application": "MyWebApi"
+    },
+    "WriteTo": [
+      { "Name": "Console" },
+      {
+        "Name": "File",
+        "Args": {
+          "path": "C:/temp/Log/log-.txt",
+          "outputTemplate": "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz}] [{CorrelationId}] [{Level:u3}] {Username} {Message:lj}{NewLine}{Exception}",
+          "rollingInterval": "Day",
+          "rollOnFileSizeLimit": true,
+          "fileSizeLimitBytes": 4194304,
+          "retainedFileCountLimit": 10
+        }
+      },
+      {
+        "Name": "MSSqlServer",
+        "Args": {
+          "connectionString": "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=SerilogLogDb;Trusted_Connection=True;MultipleActiveResultSets=True",
+          "sinkOptionsSection": {
+            "tableName": "Logs",
+            "schemaName": "EventLogging",
+            "autoCreateSqlTable": true,
+            "autoCreateSqlDatabase": true,
+            "batchPostingLimit": 1000,
+            "period": "0.00:00:30"
+          },
+          "restrictedToMinimumLevel": "Warning"
+        }
+      }
+    ],
+    "Enrich": [ "FromLogContext" ]
+  },
+  "ConnectionStrings": {
+    "DbConnection": "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=SerilogLogDb;Trusted_Connection=True;MultipleActiveResultSets=True"
+  },
+  "AllowedHosts": "*"
+}
+```
+
+---
+
+### 5 — Extension Service Configuration (Advanced)
+
+For production scenarios with custom SQL columns and environment-aware connection strings:
+
+```csharp
+public static class SerilogServiceExtension
+{
+    private const string DefaultDbConnection = "DbConnection";
+    private const string DbPassword         = "DbPassword";
+    private const string DbUserId           = "StockDataUser";
+
+    public static ConfigureHostBuilder AddSerilog(
+        this ConfigureHostBuilder host,
+        IWebHostEnvironment environment)
+    {
+        host.UseSerilog((hostContext, services, loggerConfig) =>
+        {
+            var connString = BuildConnectionString(
+                hostContext.Configuration, DefaultDbConnection,
+                DbPassword, DbUserId, environment);
+
+            loggerConfig
+                .ReadFrom.Configuration(hostContext.Configuration)
+                .ReadFrom.Services(services)
+                .WriteTo.MSSqlServer(
+                    connectionString: connString,
+                    sinkOptions: CreateSinkOptions(),
+                    columnOptions: CreateColumnOptions(),
+                    restrictedToMinimumLevel: LogEventLevel.Warning);
+        });
+
+        return host;
+    }
+
+    private static MSSqlServerSinkOptions CreateSinkOptions() =>
+        new()
+        {
+            TableName        = "ApplicationLogs",
+            AutoCreateSqlTable = true,
+            SchemaName       = "log",
+            BatchPostingLimit = 1000,
+            BatchPeriod      = TimeSpan.FromSeconds(30),
+        };
+
+    private static ColumnOptions CreateColumnOptions()
+    {
+        var opts = new ColumnOptions();
+        opts.Store.Remove(StandardColumn.Properties);
+        opts.Store.Add(StandardColumn.LogEvent);
+        opts.AdditionalColumns = new Collection<SqlColumn>
+        {
+            new() {
+                ColumnName   = "EnvironmentUserName",
+                PropertyName = "UserName",
+                DataType     = SqlDbType.NVarChar,
+                DataLength   = 64,
+            }
+        };
+        return opts;
+    }
+
+    private static string BuildConnectionString(
+        IConfiguration configuration,
+        string connStringKey,
+        string passwordKey,
+        string userId,
+        IHostEnvironment environment,
+        string appName = "MyWebApi")
+    {
+        var builder = new SqlConnectionStringBuilder(
+            configuration.GetConnectionString(connStringKey))
+        {
+            Password        = configuration[passwordKey],
+            ApplicationName = appName,
+            UserID          = userId,
+        };
+
+        if (environment.IsDevelopment())
+        {
+            builder.TrustServerCertificate    = true;
+            builder.MultipleActiveResultSets  = true;
+        }
+        else if (environment.IsProduction())
+        {
+            builder.TrustServerCertificate    = false;
+            builder.MultipleActiveResultSets  = true;
+            builder.ConnectTimeout            = 100;
+            builder.PersistSecurityInfo       = false;
+            builder.Encrypt                   = true;
+        }
+
+        return builder.ConnectionString;
+    }
+}
+```
+
+---
+
+### 6 — Custom Log Enrichers (Optional)
+
+Add context properties such as `UserId` and a correlation ID to every log entry:
+
+```csharp
+builder.Host.UseSerilog((context, serviceProvider, logger) =>
+{
+    logger
+        .ReadFrom.Configuration(context.Configuration)
+        .Enrich.WithProperty("ServerName", Environment.MachineName)
+        .Enrich.With(serviceProvider.GetRequiredService<UserIdEnricher>())
+        .Enrich.With(new ApplicationLogIdEnricher())
+        .Enrich.FromLogContext();
+});
+
+// ── Enrichers ────────────────────────────────────────────────────
+
+public class UserIdEnricher(IHttpContextAccessor httpContextAccessor) : ILogEventEnricher
+{
+    public void Enrich(LogEvent logEvent, ILogEventPropertyFactory factory)
+    {
+        if (!(httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false))
+            return;
+
+        var userId   = httpContextAccessor.HttpContext.User.GetUserId();
+        var property = factory.CreateProperty("UserId", userId);
+        logEvent.AddPropertyIfAbsent(property);
+    }
+}
+
+// Requires: Install-Package RT.Comb
+public class ApplicationLogIdEnricher : ILogEventEnricher
+{
+    public void Enrich(LogEvent logEvent, ILogEventPropertyFactory factory)
+    {
+        var property = factory.CreateProperty("ApplicationLogId", Provider.Sql.Create());
+        logEvent.AddPropertyIfAbsent(property);
+    }
+}
+```
+
+---
+
+### 7 — Simplest Approach (Quick Start / Reference)
+
+```csharp
+//── Basic bootstrapper logger ─────────────────────────────────────
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(Directory.GetCurrentDirectory())
+    .AddJsonFile("appsettings.json")
+    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", true)
+    .Build();
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(configuration)
+    // OR configure directly:
+    // .WriteTo.Console()
+    // .WriteTo.File("C:\\temp\\Log\\log-.txt", rollingInterval: RollingInterval.Day)
+    .CreateBootstrapLogger();
+```
+
+---
+
+## Blazor WebAssembly Setup
+
+### 1 — Install NuGet Packages
+
+```powershell
+Install-Package Serilog.Extensions.Logging
+Install-Package Serilog.Sinks.BrowserConsole
+Install-Package Serilog.Sinks.BrowserHttp -Version 1.0.0-dev-00032
+```
+
+### 2 — Configure in `Program.cs`
+
+```csharp
+try
+{
+    var builder = WebAssemblyHostBuilder.CreateDefault(args);
+    builder.RootComponents.Add<App>("#app");
+    builder.RootComponents.Add<HeadOutlet>("head::after");
+
+    var levelSwitch = new LoggingLevelSwitch();
+
+    Log.Logger = new LoggerConfiguration()
+        .MinimumLevel.ControlledBy(levelSwitch)
+        .Enrich.WithProperty("InstanceId", Guid.NewGuid().ToString("n"))
+        .WriteTo.BrowserConsole()
+        // Use BrowserHttp when hosting as WASM Hosted Core:
+        .WriteTo.BrowserHttp(controlLevelSwitch: levelSwitch)
+        // .WriteTo.BrowserHttp(
+        //     endpointUrl: $"{builder.HostEnvironment.BaseAddress}ingest",
+        //     controlLevelSwitch: levelSwitch)
+        .CreateLogger();
+
+    builder.Services.AddScoped(sp =>
+        new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+
+    // Use AddLogging instead of UseSerilog for Blazor WASM
+    builder.Services.AddLogging(logging => logging.AddSerilog(dispose: true));
+
+    await builder.Build().RunAsync();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Blazor application terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+```
+
+---
+
+## 📚 Reference Links
+
+| Resource                | URL                                                               |
+| ----------------------- | ----------------------------------------------------------------- |
+| Serilog Getting Started | https://github.com/serilog/serilog/wiki/Getting-Started           |
+| Serilog ASP.NET Core    | https://github.com/serilog/serilog-aspnetcore                     |
+| Configuration settings  | https://github.com/serilog/serilog-settings-configuration         |
+| All provided sinks      | https://github.com/serilog/serilog/wiki/Provided-Sinks            |
+| MSSQL sink options      | https://github.com/serilog-mssql/serilog-sinks-mssqlserver        |
+| Debugging & diagnostics | https://github.com/serilog/serilog/wiki/Debugging-and-Diagnostics |
+| Serilog + Blazor        | https://nblumhardt.com/2019/11/serilog-blazor/                    |
+
+---
+
+**← [Extension Services](StepsToCreateExtensionServices)** | **[EF Core →](StepsToAddEFCore)**
+
+
+<!-- ## Adding Serilog on Net Core Web API
 1. Install Packages
 ```powershell
 Install-Package Serilog.AspNetCore
@@ -476,4 +863,4 @@ finally
  * https://stackoverflow.com/a/71299669
  * https://stackoverflow.com/a/71231056
  */
- ```
+ ``` -->

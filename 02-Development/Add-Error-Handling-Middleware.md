@@ -1,120 +1,110 @@
-# Add Global Error Handling Middleware
+# 🛡️ Global Error Handling Middleware
 
-This guide explains how to implement centralized exception handling in a .NET Web API.
-
-Centralized error handling ensures:
-
-- consistent API responses
-- simplified debugging
-- cleaner endpoint logic
+Uses .NET 8's built-in `IExceptionHandler` interface to map domain exceptions to HTTP responses without try/catch in every endpoint.
 
 ---
 
-# Create Base Exception Types
-
-Create a folder:
+## Folder Structure
 
 ```
-Exceptions
+Exceptions/
+├── NotFoundException.cs
+├── BadRequestException.cs
+└── BookNotFoundException.cs
+ErrorModel/
+└── ErrorDetails.cs
+ExceptionHandlers/
+└── GlobalExceptionHandler.cs
 ```
 
-Create base exception classes.
+---
+
+## 1 — Define Abstract Base Exceptions
+
+**`Exceptions/NotFoundException.cs`**
 
 ```csharp
 public abstract class NotFoundException : Exception
 {
-    protected NotFoundException(string message) : base(message)
-    {
-    }
+    protected NotFoundException(string message) : base(message) { }
 }
+```
 
+**`Exceptions/BadRequestException.cs`**
+
+```csharp
 public abstract class BadRequestException : Exception
 {
-    protected BadRequestException(string message) : base(message)
-    {
-    }
+    protected BadRequestException(string message) : base(message) { }
 }
 ```
 
 ---
 
-# Create Custom Exceptions
+## 2 — Create Domain-Specific Exceptions
 
-Example:
-
-```
-BookNotFoundException.cs
-```
+**`Exceptions/BookNotFoundException.cs`**
 
 ```csharp
-public class BookNotFoundException(Guid id)
-    : NotFoundException($"The book with id {id} was not found.")
+public sealed class BookNotFoundException(Guid id)
+    : NotFoundException($"The book with id '{id}' was not found.");
+```
+
+Add a new file per entity type following the same pattern.
+
+---
+
+## 3 — Create the Error Response Model
+
+**`ErrorModel/ErrorDetails.cs`**
+
+```csharp
+public sealed class ErrorDetails
 {
+    public int     StatusCode { get; set; }
+    public string? Message    { get; set; }
+
+    public override string ToString() => JsonSerializer.Serialize(this);
 }
 ```
 
 ---
 
-# Create Error Response Model
+## 4 — Implement the Global Exception Handler
 
-Create folder:
-
-```
-ErrorModels
-```
-
-Example:
+**`ExceptionHandlers/GlobalExceptionHandler.cs`**
 
 ```csharp
-public class ErrorDetails
-{
-    public int StatusCode { get; set; }
-
-    public string? Message { get; set; }
-
-    public override string ToString()
-        => JsonSerializer.Serialize(this);
-}
-```
-
----
-
-# Create Global Exception Handler
-
-Create folder:
-
-```
-ExceptionHandlers
-```
-
-Example:
-
-```csharp
-public class GlobalExceptionHandler(ILogger<Program> logger) : IExceptionHandler
+public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
+    : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
-        HttpContext context,
-        Exception exception,
-        CancellationToken cancellationToken)
+        HttpContext          httpContext,
+        Exception            exception,
+        CancellationToken    cancellationToken)
     {
-        context.Response.ContentType = "application/json";
+        var contextFeature = httpContext.Features.Get<IExceptionHandlerFeature>();
+        if (contextFeature is null)
+            return false;
 
-        context.Response.StatusCode = exception switch
+        httpContext.Response.StatusCode = contextFeature.Error switch
         {
-            NotFoundException => StatusCodes.Status404NotFound,
+            NotFoundException   => StatusCodes.Status404NotFound,
             BadRequestException => StatusCodes.Status400BadRequest,
-            _ => StatusCodes.Status500InternalServerError
+            _                   => StatusCodes.Status500InternalServerError,
         };
 
-        logger.LogError(exception, "Unhandled exception occurred.");
+        httpContext.Response.ContentType = "application/json";
 
-        var error = new ErrorDetails
-        {
-            StatusCode = context.Response.StatusCode,
-            Message = exception.Message
-        };
+        logger.LogError(exception, "Unhandled exception: {Message}", exception.Message);
 
-        await context.Response.WriteAsync(error.ToString());
+        await httpContext.Response.WriteAsync(
+            new ErrorDetails
+            {
+                StatusCode = httpContext.Response.StatusCode,
+                Message    = contextFeature.Error.Message,
+            }.ToString(),
+            cancellationToken);
 
         return true;
     }
@@ -123,35 +113,29 @@ public class GlobalExceptionHandler(ILogger<Program> logger) : IExceptionHandler
 
 ---
 
-# Register the Exception Handler
-
-Inside `Program.cs`.
+## 5 — Register in `Program.cs`
 
 ```csharp
+// Before builder.Build():
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// After builder.Build():
+app.UseExceptionHandler(opt => { });
 ```
 
 ---
 
-# Enable the Middleware
+## 6 — Throw in Service Methods
 
-After building the application:
-
-```csharp
-app.UseExceptionHandler();
-```
-
----
-
-# Usage Example
+With global handling in place, services no longer need try/catch for domain errors:
 
 ```csharp
 public async Task<GetBook> GetBook(Guid id)
 {
-    var book = await repository.GetBookById(id, false);
+    var book = await repository.GetBookById(id, trackChanges: false);
 
     if (book is null)
-        throw new BookNotFoundException(id);
+        throw new BookNotFoundException(id);  // → 404 automatically
 
     return book.ToDto();
 }
@@ -159,18 +143,20 @@ public async Task<GetBook> GetBook(Guid id)
 
 ---
 
-# Benefits
+## Mapping Reference
 
-✔ Removes repetitive try/catch blocks  
-✔ Provides consistent error responses  
-✔ Improves API maintainability
+| Exception class       | HTTP status               |
+| --------------------- | ------------------------- |
+| `NotFoundException`   | 404 Not Found             |
+| `BadRequestException` | 400 Bad Request           |
+| *(anything else)*     | 500 Internal Server Error |
+
+Add new branches to the `switch` expression as you introduce more exception types.
 
 ---
 
-## Related Documentation
+**← [Minimal Endpoints](StepsToCreateMinimalEndpoints)** | **[Home →](Home)**
 
-- [[Create-Repositories-And-Services]]
-- [[Configure-Object-Dto-Mapping]]
 
 <!-- ## Adding Simple Error Handling Middleware
 

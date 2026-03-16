@@ -1,14 +1,14 @@
-# Add Entity Framework Core
+# 🗄️ Entity Framework Core Setup
 
-This guide explains how to install and configure **Entity Framework Core** for database access.
+Covers package installation, connection strings, entities, DbContext, migrations, and CRUD usage.
 
-All commands use the **Package Manager Console** in Visual Studio.
+> **Note:** All instructions target the Package Manager Console in Visual Studio unless stated otherwise.
 
 ---
 
-# Install EF Core Packages
+## 1 — Install NuGet Packages
 
-Install the latest packages:
+### Latest Version
 
 ```powershell
 Install-Package Microsoft.EntityFrameworkCore
@@ -17,87 +17,144 @@ Install-Package Microsoft.EntityFrameworkCore.Tools
 Install-Package Microsoft.EntityFrameworkCore.Design
 ```
 
----
-
-# Optional Packages
-
-Additional packages that are commonly used.
-
-### Identity
+### .NET 5
 
 ```powershell
+Install-Package Microsoft.EntityFrameworkCore -Version 5.0.12
+Install-Package Microsoft.EntityFrameworkCore.SqlServer -Version 5.0.12
+Install-Package Microsoft.EntityFrameworkCore.Tools -Version 5.0.12
+Install-Package Microsoft.EntityFrameworkCore.Design -Version 5.0.12
+```
+
+### .NET Core 3.1
+
+```powershell
+Install-Package Microsoft.EntityFrameworkCore -Version 3.1.11
+Install-Package Microsoft.EntityFrameworkCore.SqlServer -Version 3.1.11
+Install-Package Microsoft.EntityFrameworkCore.Tools -Version 3.1.11
+Install-Package Microsoft.EntityFrameworkCore.Design -Version 3.1.11
+```
+
+### Optional Packages
+
+```powershell
+# Identity
 Install-Package Microsoft.AspNetCore.Identity.EntityFrameworkCore
 Install-Package Microsoft.AspNetCore.Identity
-```
 
-### JWT Authentication
-
-```powershell
+# JWT Bearer
 Install-Package Microsoft.AspNetCore.Authentication.JwtBearer
-```
 
-### Utility Packages
-
-```powershell
+# Miscellaneous
 Install-Package Microsoft.EntityFrameworkCore.InMemory
 Install-Package Newtonsoft.Json
+Install-Package Microsoft.Extensions.DependencyInjection
 Install-Package Mapster
+
+# JSON Patch support
+Install-Package Microsoft.AspNetCore.JsonPatch
+Install-Package Microsoft.AspNetCore.Mvc.NewtonsoftJson
 ```
 
 ---
 
-# Configure Connection String
+## 2 — Connection Strings
 
-Add a connection string to:
+Add to `appsettings.json` under `"ConnectionStrings"`.
 
-```
-appsettings.json
-```
-
-Example:
+<details>
+<summary><b>SQL Server (trusted connection)</b></summary>
 
 ```json
 "ConnectionStrings": {
-  "DbConnection": "Server=localhost;Database=Db;Trusted_Connection=True;TrustServerCertificate=True"
+  "DbConnection": "Server=localhost;Database=Db;Trusted_Connection=True;MultipleActiveResultSets=True;TrustServerCertificate=True"
 }
 ```
+</details>
+
+<details>
+<summary><b>LocalDB</b></summary>
+
+```json
+"ConnectionStrings": {
+  "DbConnection": "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=Db;Integrated Security=True;Connect Timeout=30;Encrypt=False;TrustServerCertificate=True"
+}
+```
+</details>
+
+<details>
+<summary><b>SQL Express</b></summary>
+
+```json
+"ConnectionStrings": {
+  "DbConnection": "Server=localhost\\SQLEXPRESS;Database=Db;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
+}
+```
+</details>
+
+<details>
+<summary><b>Custom MDF file path</b></summary>
+
+```json
+"ConnectionStrings": {
+  "DbConnection": "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=Db;Trusted_Connection=True;MultipleActiveResultSets=True;AttachDBFilename=C:\\SQL\\Data\\Db.mdf"
+}
+```
+</details>
+
+<details>
+<summary><b>SQL Login (Docker / no Windows auth)</b></summary>
+
+```json
+"ConnectionStrings": {
+  "DbConnection": "Server=localhost;Database=Db;User Id=sa;Password=<YourPassword>;MultipleActiveResultSets=true"
+}
+```
+</details>
 
 ---
 
-# Create Entity Models
+## 3 — Create Entities
 
-Create an `Entities` folder.
-
-Example:
+1. Create an `Entities/` folder in the root of the project.
+2. Add a class per database table, e.g. `Book.cs`:
 
 ```csharp
 public class Book
 {
-    public Guid Id { get; set; }
-
-    public string Name { get; set; } = null!;
-
+    public Guid   Id       { get; set; }
+    public string Name     { get; set; } = null!;
     public string Supplier { get; set; } = null!;
-
-    public double Price { get; set; }
+    public string Isbn     { get; set; } = null!;
+    public double Price    { get; set; }
 }
 ```
 
 ---
 
-# Create DbContext
+## 4 — Create `AppDbContext`
 
-Create:
+**Folder structure:** `Data/Context/AppDbContext.cs`
 
-```
-Data/Context/AppDbContext.cs
-```
-
-Example:
+Using a `partial class` lets you split `DbSet<T>` properties across files as the project grows.
 
 ```csharp
-public partial class AppDbContext(DbContextOptions<AppDbContext> options)
-    : DbContext(options)
+// Option A — Standard constructor
+using Microsoft.EntityFrameworkCore;
+
+public partial class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<Book> Books { get; set; }
+}
+```
+
+```csharp
+// Option B — C# 12 primary constructor (preferred)
+using Microsoft.EntityFrameworkCore;
+
+public partial class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Book> Books { get; set; }
 }
@@ -105,47 +162,196 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options)
 
 ---
 
-# Register DbContext
+## 5 — Register `AppDbContext`
 
-Inside `Program.cs`.
+### .NET 6+ — `Program.cs`
 
 ```csharp
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DbConnection")));
+        builder.Configuration.GetConnectionString("DbConnection"),
+        b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
+```
+
+*(Optional)* Move into `ServiceCollectionContexts.cs` — see [Extension Services](StepsToCreateExtensionServices).
+
+### .NET 5 and below — `Startup.cs`
+
+```csharp
+services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseSqlServer(
+        Configuration.GetConnectionString("DbConnection"),
+        b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+
+    // Debugging helpers (remove in production):
+    options.EnableDetailedErrors();
+    options.LogTo(Console.WriteLine);
+});
 ```
 
 ---
 
-# Run Migrations
+## 6 — (Optional) Entity Configuration and Seed Data
 
-Open **Package Manager Console**.
+Create `Data/Configuration/BookConfiguration.cs`:
 
-### Create Migration
+```csharp
+public class BookConfiguration : IEntityTypeConfiguration<Book>
+{
+    public void Configure(EntityTypeBuilder<Book> builder)
+    {
+        builder.HasKey(x => x.Id);
 
-```powershell
-Add-Migration InitialMigration
+        builder.HasData(
+            new Book { Id = new Guid("0102F709-1DD7-40DE-AF3D-23598C6BBD1F"), Name = "Travel Mug", Supplier = "Code Maze", Price = 11 },
+            new Book { Id = new Guid("AC7DE2DC-049C-4328-AB06-6CDE3EBE8AA7"), Name = "Classic Mug", Supplier = "Code Maze", Price = 22 }
+        );
+    }
+}
 ```
 
-### Update Database
+Apply in `AppDbContext.OnModelCreating`:
+
+```csharp
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    base.OnModelCreating(modelBuilder);
+
+    // Apply a single configuration:
+    modelBuilder.ApplyConfiguration(new BookConfiguration());
+
+    // OR apply ALL IEntityTypeConfiguration classes in the assembly automatically:
+    modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+}
+```
+
+If a table has no primary key or needs a custom table name:
+
+```csharp
+modelBuilder.Entity<Book>(b =>
+{
+    b.HasNoKey();                 // optional
+    b.ToTable("BookRented");      // override the default EF Core name
+});
+```
+
+---
+
+## 7 — Code-First Migrations
+
+> Skip to [Database First](#9--database-first-scaffolding) if you are working against an existing database.
 
 ```powershell
+# 1. Create migration script
+Add-Migration "InitialCreate"
+
+# First migration only — write to a custom directory:
+Add-Migration "InitialCreate" -OutputDir "Data/Migrations"
+
+# 2. Review the generated file, then apply:
 Update-Database
+
+# 3. Roll back before applying:
+Remove-Migration
+
+# 4. Force-remove after applying (destructive):
+Remove-Migration -Force
+
+# 5. Rollback ALL migrations and drop all tables:
+Update-Database 0
 ```
 
 ---
 
-# Best Practices
+## 8 — Auto-Migration Manager
 
-✔ Keep entities in an **Entities folder**  
-✔ Use **migrations for schema changes**  
-✔ Keep DbContext **small and focused**
+Applies outstanding migrations automatically on startup — useful for container deployments.
+
+```csharp
+// Data/Context/MigrationManager.cs
+public static class MigrationManager
+{
+    public static async Task<IHost> MigrateDatabase(this IHost host)
+    {
+        using var scope      = host.Services.CreateScope();
+        using var appContext  = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        try
+        {
+            await appContext.Database.MigrateAsync();
+        }
+        catch (Exception)
+        {
+            // Log the error before re-throwing
+            throw;
+        }
+
+        return host;
+    }
+}
+```
+
+**`Program.cs`** (.NET 6+):
+
+```csharp
+await app.MigrateDatabase();
+app.Run();
+```
+
+**.NET 5 and below** (`Program.Main`):
+
+```csharp
+CreateHostBuilder(args).Build().MigrateDatabase().Run();
+```
 
 ---
 
-## Related Documentation
+## 9 — Database-First Scaffolding
 
-- [[Configure-Object-Dto-Mapping]]
+```powershell
+# Basic scaffold
+Scaffold-DbContext "Server=.;Database=Db;Trusted_Connection=True;MultipleActiveResultSets=True" \
+    Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models
+
+# Using a named connection from appsettings.json (EF Core 5+ recommended)
+# Requires -NoOnConfiguring to avoid hard-coding the connection string in code
+Scaffold-DbContext -Connection "Name=ConnectionStrings:DbConnection" \
+    Microsoft.EntityFrameworkCore.SqlServer \
+    -OutputDir Models -ContextDir Data -Context AppDbContext \
+    -NoOnConfiguring
+
+# Scaffold only selected tables
+Scaffold-DbContext -Connection "Name=ConnectionStrings:DbConnection" \
+    Microsoft.EntityFrameworkCore.SqlServer \
+    -OutputDir Models -ContextDir Data -Context AppDbContext \
+    -Tables OrderMasterCM,OrderDetailsCM -NoOnConfiguring
+```
+
+---
+
+## 10 — Using `AppDbContext` for CRUD (Dependency Injection)
+
+Inject `AppDbContext` via the constructor in any controller, Razor Page, or repository:
+
+```csharp
+public class BookRepository
+{
+    private readonly AppDbContext _context;
+
+    public BookRepository(AppDbContext context)
+    {
+        _context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
+    // CRUD methods go here
+}
+```
+
+---
+
+**← [Add Serilog](StepsToAddSerilog)** | **[Services & Repositories →](StepsToCreateAProject)**
+
 
 <!-- # EntityFrameworkCore steps
 

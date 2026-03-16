@@ -129,7 +129,7 @@ builder.Services.AddNotReturningServicesCollection(builder.Configuration);
 
 ---
 
-**← [Home](Home)** | **[Add Serilog →](StepsToAddSerilog)**
+**← [[Home]]** | **[[Add-Serilog]]→**
 
 
 <!-- ## Steps to Create Extension Services and move current one to there

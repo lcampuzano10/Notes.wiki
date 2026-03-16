@@ -272,11 +272,11 @@ public static class ServiceCollectionServices
 }
 ```
 
-Then chain them in `AddApplicationServices` — see [Extension Services](StepsToCreateExtensionServices).
+Then chain them in `AddApplicationServices` — see [[Create-Extension-Services]].
 
 ---
 
-**← [EF Core](StepsToAddEFCore)** | **[DTO Mapping →](StepsToCreateMappingBetweenObjAndDto)**
+**← [[Add-EF-Core]]** | **[[Configure-Object-Dto-Mapping]]→**
 
 
 <!-- ## Creating simple Repositories and Services using Generic Base Repository

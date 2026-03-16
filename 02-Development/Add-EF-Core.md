@@ -173,7 +173,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
 ```
 
-*(Optional)* Move into `ServiceCollectionContexts.cs` — see [Extension Services](StepsToCreateExtensionServices).
+*(Optional)* Move into `ServiceCollectionContexts.cs` — see [[Create-Extension-Services]].
 
 ### .NET 5 and below — `Startup.cs`
 
@@ -350,7 +350,7 @@ public class BookRepository
 
 ---
 
-**← [Add Serilog](StepsToAddSerilog)** | **[Services & Repositories →](StepsToCreateAProject)**
+**← [[Add-Serilog]]** | **[[Create-A-Project]] →**
 
 
 <!-- # EntityFrameworkCore steps

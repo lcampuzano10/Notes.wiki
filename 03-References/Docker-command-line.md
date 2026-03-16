@@ -215,7 +215,7 @@ docker logout
 
 ---
 
-**← [Home](Home)** | **[Git Commands →](Git-Commands)**
+**← [[Home]]** | **[[Git-Commands]] →**
 
 
 <!-- Docker CLI

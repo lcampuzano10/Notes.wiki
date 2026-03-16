@@ -136,7 +136,7 @@ public static class BookEndpoints
 
 ---
 
-**← [DTO Mapping](StepsToCreateMappingBetweenObjAndDto)** | **[Error Handling →](StepsToAddErrorHandlingMiddleware)**
+**← [[Configure-Object-Dto-Mapping]]** | **[[Add-Error-Handling-Middleware]]→**
 
 
 <!-- ## Creating Using My Own Endpoint

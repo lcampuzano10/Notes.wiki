@@ -217,7 +217,7 @@ cat ~/.ssh/id_ed25519.pub
 
 ---
 
-**← [Docker CLI](Docker-CLI)** | **[Issues & Fixes →](Issues-And-Fixes)**
+**← [[Docker-command-line]]** | **[[Troubleshooting-Guide]] →**
 
 
 <!-- ### Git Commands Steps

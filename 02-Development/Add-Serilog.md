@@ -382,7 +382,7 @@ finally
 
 ---
 
-**← [Extension Services](StepsToCreateExtensionServices)** | **[EF Core →](StepsToAddEFCore)**
+**← [[Create-Extension-Services]]** | **[[Add-EF-Core]] →**
 
 
 <!-- ## Adding Serilog on Net Core Web API

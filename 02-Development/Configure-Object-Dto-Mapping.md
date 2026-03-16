@@ -114,7 +114,7 @@ var book = bookRequest.Adapt<Book>();
 
 ---
 
-**← [Services & Repositories](StepsToCreateAProject)** | **[Minimal Endpoints →](StepsToCreateMinimalEndpoints)**
+**← [[Create-A-Project]]** | **[[Create-Minimal-Endpoints]] →**
 
 
 <!-- ## Steps to Create Mapping Between Objects and Dtos and Viceversa

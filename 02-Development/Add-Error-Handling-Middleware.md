@@ -155,7 +155,7 @@ Add new branches to the `switch` expression as you introduce more exception type
 
 ---
 
-**← [Minimal Endpoints](StepsToCreateMinimalEndpoints)** | **[Home →](Home)**
+**← [[Create-Minimal-Endpoints]]** | **[[Home]]→**
 
 
 <!-- ## Adding Simple Error Handling Middleware

@@ -139,7 +139,7 @@ If hosting behind IIS, add the CORS header directly in `web.config`:
 
 ---
 
-**← [[Git-Commands]]** | **[Home →](Home)**
+**← [[Git-Commands]]** | **[[Home]] →**
 <!-- **← [Git Commands](Git-Commands)** | **[Home →](Home)** -->
 
 

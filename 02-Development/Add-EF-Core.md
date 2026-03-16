@@ -1,4 +1,153 @@
-# EntityFrameworkCore steps
+# Add Entity Framework Core
+
+This guide explains how to install and configure **Entity Framework Core** for database access.
+
+All commands use the **Package Manager Console** in Visual Studio.
+
+---
+
+# Install EF Core Packages
+
+Install the latest packages:
+
+```powershell
+Install-Package Microsoft.EntityFrameworkCore
+Install-Package Microsoft.EntityFrameworkCore.SqlServer
+Install-Package Microsoft.EntityFrameworkCore.Tools
+Install-Package Microsoft.EntityFrameworkCore.Design
+```
+
+---
+
+# Optional Packages
+
+Additional packages that are commonly used.
+
+### Identity
+
+```powershell
+Install-Package Microsoft.AspNetCore.Identity.EntityFrameworkCore
+Install-Package Microsoft.AspNetCore.Identity
+```
+
+### JWT Authentication
+
+```powershell
+Install-Package Microsoft.AspNetCore.Authentication.JwtBearer
+```
+
+### Utility Packages
+
+```powershell
+Install-Package Microsoft.EntityFrameworkCore.InMemory
+Install-Package Newtonsoft.Json
+Install-Package Mapster
+```
+
+---
+
+# Configure Connection String
+
+Add a connection string to:
+
+```
+appsettings.json
+```
+
+Example:
+
+```json
+"ConnectionStrings": {
+  "DbConnection": "Server=localhost;Database=Db;Trusted_Connection=True;TrustServerCertificate=True"
+}
+```
+
+---
+
+# Create Entity Models
+
+Create an `Entities` folder.
+
+Example:
+
+```csharp
+public class Book
+{
+    public Guid Id { get; set; }
+
+    public string Name { get; set; } = null!;
+
+    public string Supplier { get; set; } = null!;
+
+    public double Price { get; set; }
+}
+```
+
+---
+
+# Create DbContext
+
+Create:
+
+```
+Data/Context/AppDbContext.cs
+```
+
+Example:
+
+```csharp
+public partial class AppDbContext(DbContextOptions<AppDbContext> options)
+    : DbContext(options)
+{
+    public DbSet<Book> Books { get; set; }
+}
+```
+
+---
+
+# Register DbContext
+
+Inside `Program.cs`.
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DbConnection")));
+```
+
+---
+
+# Run Migrations
+
+Open **Package Manager Console**.
+
+### Create Migration
+
+```powershell
+Add-Migration InitialMigration
+```
+
+### Update Database
+
+```powershell
+Update-Database
+```
+
+---
+
+# Best Practices
+
+✔ Keep entities in an **Entities folder**  
+✔ Use **migrations for schema changes**  
+✔ Keep DbContext **small and focused**
+
+---
+
+## Related Documentation
+
+- [[Configure-Object-Dto-Mapping]]
+
+<!-- # EntityFrameworkCore steps
 
 #### Notes: All this instruction are using Package Manager Console on Visual Studio.
 
@@ -368,4 +517,4 @@ public class TestFile
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 }
-```
+``` -->

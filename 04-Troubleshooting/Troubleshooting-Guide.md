@@ -1,4 +1,4 @@
-## Issues encounter and how to fix them
+<!-- ## Issues encounter and how to fix them
 
 ### Adding the NameSpace declarations as FileScoped for each solution so we don't see the brackets after the namespace
 
@@ -96,4 +96,4 @@ builder.Services.AddCors(options =>
 //Add before app.UseAuthorization();
 app.UseCors(MyCors );
 ```
-6. Add this to IIS on the web.config inside the <system.webServer>
+6. Add this to IIS on the web.config inside the <system.webServer> -->

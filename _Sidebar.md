@@ -19,6 +19,10 @@
 - [Add EF Core](Add-EF-Core)
 - [Repositories & Services](Create-Repositories-And-Services)
 - [Error Handling Middleware](Add-Error-Handling-Middleware)
+- [Create Extension Services](Create-Extension-Services)
+- [Configure Object Dto Mapping](Configure-Object-Dto-Mapping)
+- [Create Minimal Endpoints](Create-Minimal-Endpoints)
+- [Add Serilog](Add-Serilog)
 
 </details>
 
@@ -29,6 +33,7 @@
 
 - [Git Commands](Git-Commands)
 - [Markdown Guide](Markdown-Guide)
+- [Docker Command](Docker-Command)
 
 </details>
 

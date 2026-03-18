@@ -11,7 +11,7 @@ This Wiki contains guides, references, and troubleshooting information for build
 ### 🚀 Getting Started
 Initial project setup and configuration.
 
-- [[Create-A-Project]]
+- [[Create A Project]]
 
 ### 🛠 Development
 Guides for implementing architecture and infrastructure.

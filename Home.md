@@ -34,50 +34,50 @@ Guides for implementing architecture and infrastructure.
 Database and EF Core guidance.
 
 - [Add EF Core](add-ef-core)
-- [[EF Core Relationships]] --> Comming
-- [[SQLite Database Layer]] --> Comming
+- EF Core Relationships --> Comming
+- SQLite Database Layer --> Comming
 
 ### 🌐 API & Integration
 - [OpenAPI Setup Guide (.NET Core)](openapi-setup-guide-dotnet)
-- [[Settings Minimal API HTTP File]] --> Comming
+- Settings Minimal API HTTP File --> Comming
 
 ### 🔐 Security & Authentication
 Authentication, authorization, and claims.
 
 - [Add Secret Manager to Project](secret-manager)
-- [[AD Security ASP.NET Core MVC]] --> Comming
-- [[Claims Features]] --> Comming
-- [[Use Principal Claim]] --> Comming
-- [[Add Authentication to Postman]] --> Comming
+- AD Security ASP.NET Core MVC --> Comming
+- Claims Features --> Comming
+- Use Principal Claim --> Comming
+- Add Authentication to Postman --> Comming
 
 ### ⚙️ DevOps & CI/CD
 CI/CD, Docker, Jenkins.
 
 - [Add Sql Server on Docker](sql-server-on-docker)
-- [[Add Jenkins to a Project]] --> Comming
-- [[Setup Jenkins]] --> Comming
-- [[Jenkins in Docker]] --> Comming
-- [[Automated Deployment Requirements]] --> Comming
+- Add Jenkins to a Project --> Comming
+- Setup Jenkins --> Comming
+- Jenkins in Docker --> Comming
+- Automated Deployment Requirements --> Comming
 
 ### 🔄 Development Process
 
-- [[Development Release Process]]
+- Development Release Process
 
 ### 🧰 Tools & Setup
 
-- [[Setup Crucible]] --> Comming
-- [[Postman Scripts]] --> Comming
+- Setup Crucible --> Comming
+- Postman Scripts --> Comming
 
 ### 🧪 Testing & Debugging
 Postman, scripts, debugging.
 
-- [[Postman Scripts]] --> Comming
-- [[Add Authentication to Postman]] --> Comming
+- Postman Scripts --> Comming
+- Add Authentication to Postman --> Comming
 
 ### 🧠 Advanced
 Specialized or environment-specific setups.
 
-- [[Code Signing EXE Files]] --> Comming
+- Code Signing EXE Files --> Comming
 
 ### 📘 Reference
 Helpful guides and reference documentation.
